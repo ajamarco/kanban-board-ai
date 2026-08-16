@@ -5,13 +5,15 @@ This document explains the current frontend implementation so future tasks can b
 ## Scope
 
 - Tech stack: Next.js (App Router), React, TypeScript, Tailwind CSS v4.
-- Current app is a frontend-only Kanban demo with in-memory state.
-- No backend integration or auth is implemented yet.
+- Current app includes frontend-only login and a backend-persisted Kanban board.
+- Backend integration is through same-origin API routes at `/api/board/{username}`.
 
 ## Entry Points
 
 - `src/app/page.tsx`
-  - Renders the `KanbanBoard` component.
+  - Handles frontend-only sign-in/sign-out with dummy credentials (`user` / `password`).
+  - Stores login state in `sessionStorage`.
+  - Renders the `KanbanBoard` component only when authenticated.
 - `src/app/layout.tsx`
   - Defines app metadata and loads `Space Grotesk` (display) + `Manrope` (body) fonts.
 - `src/app/globals.css`
@@ -21,7 +23,9 @@ This document explains the current frontend implementation so future tasks can b
 
 - `src/components/KanbanBoard.tsx`
   - Top-level interactive board.
-  - Holds full board state in React state (`BoardData`).
+  - Loads board state from backend API on mount.
+  - Persists board changes to backend API after user actions.
+  - Shows loading, load-error, saving, and save-error status UI.
   - Configures drag and drop using `@dnd-kit/core`.
   - Handles:
     - column rename
@@ -30,6 +34,10 @@ This document explains the current frontend implementation so future tasks can b
     - drag start/drag end reordering and cross-column movement
   - Renders 5 columns from board data.
   - Uses `DragOverlay` + `KanbanCardPreview` for dragged card ghost.
+
+- `src/lib/boardApi.ts`
+  - API client for board reads/writes.
+  - Validates board response shape before returning data to UI.
 
 - `src/components/KanbanColumn.tsx`
   - Column container with droppable support.
@@ -56,7 +64,7 @@ This document explains the current frontend implementation so future tasks can b
     - `Card`
     - `Column`
     - `BoardData`
-  - `initialData` includes 5 fixed columns and starter cards.
+  - `initialData` remains test/fixture seed data; runtime source is backend API.
   - `moveCard(columns, activeId, overId)` performs:
     - same-column reorder
     - same-column drop-to-end
@@ -88,19 +96,30 @@ This document explains the current frontend implementation so future tasks can b
 
 - Unit/component tests:
   - `src/components/KanbanBoard.test.tsx`
-    - renders 5 columns
+    - loads and renders 5 columns
     - renames a column
     - adds and removes a card
+    - persists mutation after remount
+  - `src/app/page.test.tsx`
+    - blocks board before login
+    - invalid credentials path
+    - login and logout flow
 - Unit logic tests:
   - `src/lib/kanban.test.ts`
     - reorder in same column
     - move across columns
     - drop to end of a column
+  - `src/lib/boardApi.test.ts`
+    - read request behavior
+    - write request behavior
+    - invalid payload handling
 - E2E tests:
   - `tests/kanban.spec.ts`
-    - board load smoke test
+    - login gate check
+    - board load after sign-in
     - add card flow
     - drag card between columns
+    - mutate + refresh persistence flow
 
 ## Commands
 
@@ -117,6 +136,6 @@ npm run test:all
 ## Important Constraints for Upcoming Work
 
 - Keep MVP simple; avoid adding features outside requested scope.
-- Frontend currently assumes one board in memory.
-- When integrating backend later, preserve existing drag/edit UX behavior.
-- Any auth introduced in MVP should remain frontend-only unless scope changes.
+- Auth remains frontend-only for MVP (no backend session/token checks yet).
+- Board persistence depends on `/api/board/user`; avoid breaking payload compatibility.
+- Preserve drag/edit UX behavior while integrating future features.

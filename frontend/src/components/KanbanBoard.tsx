@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useEffect } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -13,11 +14,19 @@ import {
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { createId, initialData, moveCard, type BoardData } from "@/lib/kanban";
+import { fetchBoard, persistBoard } from "@/lib/boardApi";
+import { createId, moveCard, type BoardData } from "@/lib/kanban";
+
+const BOARD_USER = "user";
 
 export const KanbanBoard = () => {
-  const [board, setBoard] = useState<BoardData>(() => initialData);
+  const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const saveRequestIdRef = useRef(0);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -25,7 +34,61 @@ export const KanbanBoard = () => {
     })
   );
 
-  const cardsById = useMemo(() => board.cards, [board.cards]);
+  const loadBoard = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError("");
+
+    try {
+      const nextBoard = await fetchBoard(BOARD_USER);
+      setBoard(nextBoard);
+    } catch {
+      setLoadError("Unable to load board data. Please retry.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBoard();
+  }, [loadBoard]);
+
+  const syncBoard = useCallback(async (nextBoard: BoardData) => {
+    const requestId = ++saveRequestIdRef.current;
+    setIsSaving(true);
+    setSaveError("");
+
+    try {
+      const serverBoard = await persistBoard(BOARD_USER, nextBoard);
+      if (requestId === saveRequestIdRef.current) {
+        setBoard(serverBoard);
+      }
+    } catch {
+      if (requestId === saveRequestIdRef.current) {
+        setSaveError("Changes are local only right now. Retry sync.");
+      }
+    } finally {
+      if (requestId === saveRequestIdRef.current) {
+        setIsSaving(false);
+      }
+    }
+  }, []);
+
+  const applyBoardUpdate = useCallback(
+    (updater: (previous: BoardData) => BoardData) => {
+      setBoard((previous) => {
+        if (!previous) {
+          return previous;
+        }
+
+        const nextBoard = updater(previous);
+        void syncBoard(nextBoard);
+        return nextBoard;
+      });
+    },
+    [syncBoard]
+  );
+
+  const cardsById = useMemo(() => board?.cards ?? {}, [board]);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCardId(event.active.id as string);
@@ -39,16 +102,20 @@ export const KanbanBoard = () => {
       return;
     }
 
-    setBoard((prev) => ({
-      ...prev,
-      columns: moveCard(prev.columns, active.id as string, over.id as string),
+    applyBoardUpdate((previous) => ({
+      ...previous,
+      columns: moveCard(
+        previous.columns,
+        active.id as string,
+        over.id as string
+      ),
     }));
   };
 
   const handleRenameColumn = (columnId: string, title: string) => {
-    setBoard((prev) => ({
-      ...prev,
-      columns: prev.columns.map((column) =>
+    applyBoardUpdate((previous) => ({
+      ...previous,
+      columns: previous.columns.map((column) =>
         column.id === columnId ? { ...column, title } : column
       ),
     }));
@@ -56,13 +123,13 @@ export const KanbanBoard = () => {
 
   const handleAddCard = (columnId: string, title: string, details: string) => {
     const id = createId("card");
-    setBoard((prev) => ({
-      ...prev,
+    applyBoardUpdate((previous) => ({
+      ...previous,
       cards: {
-        ...prev.cards,
+        ...previous.cards,
         [id]: { id, title, details: details || "No details yet." },
       },
-      columns: prev.columns.map((column) =>
+      columns: previous.columns.map((column) =>
         column.id === columnId
           ? { ...column, cardIds: [...column.cardIds, id] }
           : column
@@ -71,13 +138,13 @@ export const KanbanBoard = () => {
   };
 
   const handleDeleteCard = (columnId: string, cardId: string) => {
-    setBoard((prev) => {
+    applyBoardUpdate((previous) => {
       return {
-        ...prev,
+        ...previous,
         cards: Object.fromEntries(
-          Object.entries(prev.cards).filter(([id]) => id !== cardId)
+          Object.entries(previous.cards).filter(([id]) => id !== cardId)
         ),
-        columns: prev.columns.map((column) =>
+        columns: previous.columns.map((column) =>
           column.id === columnId
             ? {
                 ...column,
@@ -89,7 +156,50 @@ export const KanbanBoard = () => {
     });
   };
 
+  const handleRetrySync = () => {
+    if (board) {
+      void syncBoard(board);
+    }
+  };
+
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
+
+  if (isLoading) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-[1500px] items-center justify-center px-6 py-10">
+        <div className="rounded-3xl border border-[var(--stroke)] bg-white px-8 py-6 text-center shadow-[var(--shadow)]">
+          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">
+            Kanban Studio
+          </h1>
+          <p className="mt-3 text-sm text-[var(--gray-text)]">
+            Loading board...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (loadError || !board) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-[1500px] items-center justify-center px-6 py-10">
+        <div className="rounded-3xl border border-[var(--stroke)] bg-white px-8 py-6 text-center shadow-[var(--shadow)]">
+          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">
+            Kanban Studio
+          </h1>
+          <p className="mt-3 text-sm text-[var(--secondary-purple)]">
+            {loadError || "Unable to load board."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadBoard()}
+            className="mt-4 rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--navy-dark)] transition hover:border-[var(--primary-blue)] hover:text-[var(--primary-blue)]"
+          >
+            Retry
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="relative overflow-hidden">
@@ -130,6 +240,20 @@ export const KanbanBoard = () => {
                 {column.title}
               </div>
             ))}
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--stroke)] bg-white px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gray-text)]">
+            <span>
+              {isSaving ? "Syncing changes..." : saveError ? "Sync paused" : "All changes saved"}
+            </span>
+            {saveError ? (
+              <button
+                type="button"
+                onClick={handleRetrySync}
+                className="rounded-full border border-[var(--stroke)] px-3 py-1 text-[10px] font-semibold text-[var(--navy-dark)] transition hover:border-[var(--primary-blue)] hover:text-[var(--primary-blue)]"
+              >
+                Retry sync
+              </button>
+            ) : null}
           </div>
         </header>
 

@@ -155,28 +155,28 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 6.
+- [x] User approves Part 6.
 
 ## Part 7: Frontend + Backend Integration
 
 ### Checklist
 
-- [ ] Replace in-memory board source with backend API reads/writes.
-- [ ] Add loading and error UI states (minimal but clear).
-- [ ] Ensure board changes persist after refresh.
-- [ ] Keep UX responsive while awaiting saves.
+- [x] Replace in-memory board source with backend API reads/writes.
+- [x] Add loading and error UI states (minimal but clear).
+- [x] Ensure board changes persist after refresh.
+- [x] Keep UX responsive while awaiting saves.
 
 ### Tests
 
-- [ ] Unit tests for API client helpers.
-- [ ] Integration test for initial board load.
-- [ ] Integration test for at least one mutating action persisting through reload.
-- [ ] E2E flow: login, mutate board, refresh, verify persisted state.
+- [x] Unit tests for API client helpers.
+- [x] Integration test for initial board load.
+- [x] Integration test for at least one mutating action persisting through reload.
+- [x] E2E flow: login, mutate board, refresh, verify persisted state.
 
 ### Success Criteria
 
-- [ ] App behaves like a real persistent Kanban board.
-- [ ] No regression to core drag/edit flows.
+- [x] App behaves like a real persistent Kanban board.
+- [x] No regression to core drag/edit flows.
 
 ### Approval Checkpoint
 
