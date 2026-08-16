@@ -83,28 +83,28 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 3.
+- [x] User approves Part 3.
 
 ## Part 4: Fake User Sign-In (Frontend Only)
 
 ### Checklist
 
-- [ ] Add frontend login screen at initial `/` access.
-- [ ] Validate dummy credentials (`user` / `password`).
-- [ ] Store logged-in state on frontend only (MVP).
-- [ ] Add logout flow returning to login screen.
+- [x] Add frontend login screen at initial `/` access.
+- [x] Validate dummy credentials (`user` / `password`).
+- [x] Store logged-in state on frontend only (MVP).
+- [x] Add logout flow returning to login screen.
 
 ### Tests
 
-- [ ] Unit tests for login success/failure behavior.
-- [ ] Unit or integration test for logout behavior.
-- [ ] E2E check for login gate before board visibility.
+- [x] Unit tests for login success/failure behavior.
+- [x] Unit or integration test for logout behavior.
+- [x] E2E check for login gate before board visibility.
 
 ### Success Criteria
 
-- [ ] Unauthenticated users cannot see board UI.
-- [ ] Successful login shows board.
-- [ ] Logout returns user to login form.
+- [x] Unauthenticated users cannot see board UI.
+- [x] Successful login shows board.
+- [x] Logout returns user to login form.
 
 ### Approval Checkpoint
 
