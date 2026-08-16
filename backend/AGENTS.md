@@ -1,6 +1,6 @@
 # Backend Agent Guide
 
-This folder now contains the Part 2 FastAPI scaffold that serves both:
+This folder now contains the FastAPI scaffold that serves both:
 
 - static HTML from `/`
 - API endpoints at `/api/*`
@@ -13,10 +13,13 @@ This folder now contains the Part 2 FastAPI scaffold that serves both:
   - Exposes:
     - `GET /api/health`
     - `GET /api/hello`
-    - `GET /` (returns `backend/static/index.html`)
+    - `GET /` (serves exported frontend when available)
+  - Mounts static export from `backend/static/site` when present
 - `static/index.html`
-  - Simple smoke page proving static serving
+  - Fallback smoke page used when static export is not present
   - Calls `/api/hello` from browser and renders returned JSON
+- `static/site/`
+  - Built Next.js static export copied into the image during Docker build
 - `pyproject.toml`
   - Python dependencies managed with `uv`
 
@@ -31,4 +34,3 @@ This folder now contains the Part 2 FastAPI scaffold that serves both:
 
 - No authentication logic yet
 - No database layer yet
-- No frontend build serving yet (static smoke page only)

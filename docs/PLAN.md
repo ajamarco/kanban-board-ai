@@ -54,32 +54,32 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Success Criteria
 
-- [ ] Project starts with one command path and serves HTML + API from backend.
-- [ ] Developer can stop and restart cleanly using scripts.
+- [x] Project starts with one command path and serves HTML + API from backend.
+- [x] Developer can stop and restart cleanly using scripts.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 2.
+- [x] User approves Part 2.
 
 ## Part 3: Add in Frontend
 
 ### Checklist
 
-- [ ] Build frontend statically.
-- [ ] Serve built frontend from FastAPI at `/`.
-- [ ] Keep existing Kanban behavior unchanged.
-- [ ] Wire container flow so backend serves frontend in local run.
+- [x] Build frontend statically.
+- [x] Serve built frontend from FastAPI at `/`.
+- [x] Keep existing Kanban behavior unchanged.
+- [x] Wire container flow so backend serves frontend in local run.
 
 ### Tests
 
-- [ ] Frontend unit tests pass.
-- [ ] Frontend e2e smoke test passes against served app.
-- [ ] Manual check: `/` renders Kanban board with five columns.
+- [x] Frontend unit tests pass.
+- [x] Frontend e2e smoke test passes against served app.
+- [x] Manual check: `/` renders Kanban board with five columns.
 
 ### Success Criteria
 
-- [ ] Existing demo board is visible from backend-served root route.
-- [ ] No regressions in rename/add/delete/drag interactions.
+- [x] Existing demo board is visible from backend-served root route.
+- [x] No regressions in rename/add/delete/drag interactions.
 
 ### Approval Checkpoint
 

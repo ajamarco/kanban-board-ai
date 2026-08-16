@@ -6,12 +6,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
 
 STATIC_DIR = ROOT_DIR / "backend" / "static"
-INDEX_FILE = STATIC_DIR / "index.html"
+SITE_DIR = STATIC_DIR / "site"
+SMOKE_INDEX_FILE = STATIC_DIR / "index.html"
 MODEL_NAME = "openai/gpt-oss-120b"
 
 app = FastAPI(title="PM MVP Backend")
@@ -33,4 +35,10 @@ def hello() -> dict[str, object]:
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
-    return INDEX_FILE.read_text(encoding="utf-8")
+    if SITE_DIR.exists():
+        return (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    return SMOKE_INDEX_FILE.read_text(encoding="utf-8")
+
+
+if SITE_DIR.exists():
+    app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="site")
