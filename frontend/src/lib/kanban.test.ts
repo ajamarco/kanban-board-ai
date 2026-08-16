@@ -29,11 +29,7 @@ describe("moveCard", () => {
       { id: "col-b", title: "B", cardIds: [] },
     ];
 
-    const result = moveCard(
-      columns,
-      "card-1",
-      `${COLUMN_DROP_PREFIX}col-b`
-    );
+    const result = moveCard(columns, "card-1", `${COLUMN_DROP_PREFIX}col-b`);
 
     expect(result[0].cardIds).toEqual([]);
     expect(result[1].cardIds).toEqual(["card-1"]);

@@ -17,21 +17,14 @@ import {
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { fetchBoard, persistBoard } from "@/lib/boardApi";
-import {
-  createId,
-  moveCard,
-  resolveDropColumnId,
-  type BoardData,
-} from "@/lib/kanban";
+import { createId, moveCard, resolveDropColumnId, type BoardData } from "@/lib/kanban";
 
 const BOARD_USER = "user";
 
 export const KanbanBoard = () => {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
-  const [activeDropColumnId, setActiveDropColumnId] = useState<string | null>(
-    null
-  );
+  const [activeDropColumnId, setActiveDropColumnId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -107,9 +100,7 @@ export const KanbanBoard = () => {
       return;
     }
 
-    setActiveDropColumnId(
-      resolveDropColumnId(board.columns, String(event.active.id))
-    );
+    setActiveDropColumnId(resolveDropColumnId(board.columns, String(event.active.id)));
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -122,9 +113,7 @@ export const KanbanBoard = () => {
       return;
     }
 
-    setActiveDropColumnId(
-      resolveDropColumnId(board.columns, String(event.over.id))
-    );
+    setActiveDropColumnId(resolveDropColumnId(board.columns, String(event.over.id)));
   };
 
   const handleDragCancel = (_event: DragCancelEvent) => {

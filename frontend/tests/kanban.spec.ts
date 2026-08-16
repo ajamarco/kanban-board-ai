@@ -165,10 +165,7 @@ test("can drop card into an empty column", async ({ page }) => {
     throw new Error("Unable to resolve coordinates while emptying review column.");
   }
 
-  await page.mouse.move(
-    reviewCardBox.x + reviewCardBox.width / 2,
-    reviewCardBox.y + reviewCardBox.height / 2
-  );
+  await page.mouse.move(reviewCardBox.x + reviewCardBox.width / 2, reviewCardBox.y + reviewCardBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(doneColumnBox.x + doneColumnBox.width / 2, doneColumnBox.y + 120, {
     steps: 12,
@@ -184,10 +181,7 @@ test("can drop card into an empty column", async ({ page }) => {
     throw new Error("Unable to resolve coordinates while dropping into empty column.");
   }
 
-  await page.mouse.move(
-    backlogCardBox.x + backlogCardBox.width / 2,
-    backlogCardBox.y + backlogCardBox.height / 2
-  );
+  await page.mouse.move(backlogCardBox.x + backlogCardBox.width / 2, backlogCardBox.y + backlogCardBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(reviewColumnBox.x + reviewColumnBox.width / 2, reviewColumnBox.y + 120, {
     steps: 12,

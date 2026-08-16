@@ -14,14 +14,7 @@ type KanbanColumnProps = {
   onDeleteCard: (columnId: string, cardId: string) => void;
 };
 
-export const KanbanColumn = ({
-  column,
-  cards,
-  isDropTarget,
-  onRename,
-  onAddCard,
-  onDeleteCard,
-}: KanbanColumnProps) => {
+export const KanbanColumn = ({ column, cards, isDropTarget, onRename, onAddCard, onDeleteCard }: KanbanColumnProps) => {
   const { setNodeRef } = useDroppable({ id: `${COLUMN_DROP_PREFIX}${column.id}` });
 
   return (
@@ -29,7 +22,7 @@ export const KanbanColumn = ({
       ref={setNodeRef}
       className={clsx(
         "flex min-h-[520px] flex-col rounded-3xl border border-[var(--stroke)] bg-[var(--surface-strong)] p-4 shadow-[var(--shadow)] transition",
-        isDropTarget && "ring-2 ring-[var(--accent-yellow)]"
+        isDropTarget && "ring-2 ring-[var(--accent-yellow)]",
       )}
       data-testid={`column-${column.id}`}
       data-drop-target-active={isDropTarget ? "true" : "false"}
@@ -38,9 +31,7 @@ export const KanbanColumn = ({
         <div className="w-full">
           <div className="flex items-center gap-3">
             <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
-              {cards.length} cards
-            </span>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">{cards.length} cards</span>
           </div>
           <input
             value={column.title}
@@ -53,11 +44,7 @@ export const KanbanColumn = ({
       <div className="mt-4 flex flex-1 flex-col gap-3">
         <SortableContext items={column.cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
-            <KanbanCard
-              key={card.id}
-              card={card}
-              onDelete={(cardId) => onDeleteCard(column.id, cardId)}
-            />
+            <KanbanCard key={card.id} card={card} onDelete={(cardId) => onDeleteCard(column.id, cardId)} />
           ))}
         </SortableContext>
         {cards.length === 0 && (
@@ -66,9 +53,7 @@ export const KanbanColumn = ({
           </div>
         )}
       </div>
-      <NewCardForm
-        onAdd={(title, details) => onAddCard(column.id, title, details)}
-      />
+      <NewCardForm onAdd={(title, details) => onAddCard(column.id, title, details)} />
     </section>
   );
 };
