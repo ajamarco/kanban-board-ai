@@ -7,12 +7,16 @@ from typing import Self
 from dotenv import load_dotenv
 from fastapi import Body
 from fastapi import FastAPI
+from fastapi import HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pydantic import Field
 from pydantic import model_validator
 
+from app.ai_client import MODEL_NAME
+from app.ai_client import OpenRouterError
+from app.ai_client import request_completion
 from app.kanban_db import get_board
 from app.kanban_db import initialize_database
 from app.kanban_db import replace_board
@@ -23,7 +27,6 @@ load_dotenv(ROOT_DIR / ".env")
 STATIC_DIR = ROOT_DIR / "backend" / "static"
 SITE_DIR = STATIC_DIR / "site"
 SMOKE_INDEX_FILE = STATIC_DIR / "index.html"
-MODEL_NAME = "openai/gpt-oss-120b"
 
 app = FastAPI(title="PM MVP Backend")
 
@@ -67,6 +70,23 @@ class BoardPayload(BaseModel):
         return self
 
 
+class AiConnectRequest(BaseModel):
+    message: str = Field(min_length=1)
+
+
+class AiConnectMetadata(BaseModel):
+    provider: str
+    model: str
+    providerModel: str | None = None
+    requestId: str | None = None
+    usage: dict[str, object] | None = None
+
+
+class AiConnectResponse(BaseModel):
+    reply: str
+    metadata: AiConnectMetadata
+
+
 @app.on_event("startup")
 def startup() -> None:
     initialize_database()
@@ -95,6 +115,41 @@ def read_board(username: str) -> BoardPayload:
 @app.put("/api/board/{username}")
 def write_board(username: str, payload: BoardPayload = Body(...)) -> BoardPayload:
     return BoardPayload.model_validate(replace_board(username, payload.model_dump()))
+
+
+@app.post("/api/ai/connect")
+def ai_connect(payload: AiConnectRequest) -> AiConnectResponse:
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY is not configured.")
+
+    try:
+        provider_payload = request_completion(payload.message, api_key)
+    except OpenRouterError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return AiConnectResponse(
+        reply=str(provider_payload["reply"]),
+        metadata=AiConnectMetadata(
+            provider="openrouter",
+            model=MODEL_NAME,
+            providerModel=(
+                str(provider_payload["providerModel"])
+                if provider_payload.get("providerModel") is not None
+                else None
+            ),
+            requestId=(
+                str(provider_payload["id"])
+                if provider_payload.get("id") is not None
+                else None
+            ),
+            usage=(
+                provider_payload["usage"]
+                if isinstance(provider_payload.get("usage"), dict)
+                else None
+            ),
+        ),
+    )
 
 
 @app.get("/", response_class=HTMLResponse)

@@ -15,8 +15,13 @@ This folder now contains the FastAPI scaffold that serves both:
     - `GET /api/hello`
     - `GET /api/board/{username}`
     - `PUT /api/board/{username}`
+    - `POST /api/ai/connect`
     - `GET /` (serves exported frontend when available)
   - Mounts static export from `backend/static/site` when present
+- `app/ai_client.py`
+  - OpenRouter request integration
+  - Hardcodes model `openai/gpt-oss-120b`
+  - Formats provider request payload and validates provider response
 - `app/kanban_db.py`
   - SQLite initialization and schema creation
   - Seed logic for default user/board/columns/cards

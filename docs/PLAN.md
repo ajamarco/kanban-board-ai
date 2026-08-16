@@ -204,21 +204,21 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Checklist
 
-- [ ] Add backend OpenRouter client integration.
-- [ ] Load `OPENROUTER_API_KEY` from environment.
-- [ ] Hardcode model to `openai/gpt-oss-120b`.
-- [ ] Add a backend AI connectivity route/service with minimal request path.
+- [x] Add backend OpenRouter client integration.
+- [x] Load `OPENROUTER_API_KEY` from environment.
+- [x] Hardcode model to `openai/gpt-oss-120b`.
+- [x] Add a backend AI connectivity route/service with minimal request path.
 
 ### Tests
 
-- [ ] Unit test for missing API key handling.
-- [ ] Mocked unit test for provider call formatting.
-- [ ] Live connectivity smoke test using prompt `2+2`.
+- [x] Unit test for missing API key handling.
+- [x] Mocked unit test for provider call formatting.
+- [x] Live connectivity smoke test using prompt `2+2`.
 
 ### Success Criteria
 
-- [ ] Backend can successfully call OpenRouter using configured key.
-- [ ] Failure states are handled clearly when key/network/provider fails.
+- [x] Backend can successfully call OpenRouter using configured key.
+- [x] Failure states are handled clearly when key/network/provider fails.
 
 ### Approval Checkpoint
 

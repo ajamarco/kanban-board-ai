@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -70,3 +71,30 @@ def test_board_happy_path_smoke_for_named_user(client: TestClient) -> None:
     read_after = client.get("/api/board/alice")
     assert read_after.status_code == 200
     assert read_after.json()["columns"][1]["title"] == "Discovery Updated"
+
+
+def test_ai_connect_rejects_missing_api_key(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    response = client.post("/api/ai/connect", json={"message": "2+2"})
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "OPENROUTER_API_KEY is not configured."}
+
+
+@pytest.mark.skipif(
+    not os.getenv("OPENROUTER_API_KEY"),
+    reason="OPENROUTER_API_KEY is not set; skipping live OpenRouter smoke test.",
+)
+def test_ai_connect_live_smoke_returns_reply(client: TestClient) -> None:
+    response = client.post("/api/ai/connect", json={"message": "2+2"})
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+
+    assert isinstance(payload.get("reply"), str)
+    assert payload["reply"].strip()
+    assert payload["metadata"]["provider"] == "openrouter"
+    assert payload["metadata"]["model"] == "openai/gpt-oss-120b"
