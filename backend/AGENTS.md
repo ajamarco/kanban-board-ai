@@ -13,8 +13,20 @@ This folder now contains the FastAPI scaffold that serves both:
   - Exposes:
     - `GET /api/health`
     - `GET /api/hello`
+    - `GET /api/board/{username}`
+    - `PUT /api/board/{username}`
     - `GET /` (serves exported frontend when available)
   - Mounts static export from `backend/static/site` when present
+- `app/kanban_db.py`
+  - SQLite initialization and schema creation
+  - Seed logic for default user/board/columns/cards
+  - Board read and replace operations
+- `tests/test_db.py`
+  - Verifies DB file and schema table creation
+- `tests/test_api.py`
+  - Verifies board read/update routes, validation failures, and smoke flow
+- `tests/conftest.py`
+  - Ensures backend package imports resolve during pytest runs
 - `static/index.html`
   - Fallback smoke page used when static export is not present
   - Calls `/api/hello` from browser and renders returned JSON
@@ -33,4 +45,4 @@ This folder now contains the FastAPI scaffold that serves both:
 ## Scope Boundaries (Current)
 
 - No authentication logic yet
-- No database layer yet
+- Frontend login remains frontend-only (no backend auth/session checks yet)

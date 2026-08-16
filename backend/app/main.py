@@ -2,11 +2,20 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Self
 
 from dotenv import load_dotenv
+from fastapi import Body
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from pydantic import Field
+from pydantic import model_validator
+
+from app.kanban_db import get_board
+from app.kanban_db import initialize_database
+from app.kanban_db import replace_board
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
@@ -17,6 +26,51 @@ SMOKE_INDEX_FILE = STATIC_DIR / "index.html"
 MODEL_NAME = "openai/gpt-oss-120b"
 
 app = FastAPI(title="PM MVP Backend")
+
+
+class CardPayload(BaseModel):
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    details: str = ""
+
+
+class ColumnPayload(BaseModel):
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    cardIds: list[str]
+
+
+class BoardPayload(BaseModel):
+    columns: list[ColumnPayload]
+    cards: dict[str, CardPayload]
+
+    @model_validator(mode="after")
+    def validate_board(self) -> Self:
+        column_ids = [column.id for column in self.columns]
+        if len(column_ids) != len(set(column_ids)):
+            raise ValueError("Column ids must be unique.")
+
+        card_ids_in_columns: list[str] = []
+        for column in self.columns:
+            card_ids_in_columns.extend(column.cardIds)
+
+        if len(card_ids_in_columns) != len(set(card_ids_in_columns)):
+            raise ValueError("Each card id must appear only once in columns.")
+
+        if set(card_ids_in_columns) != set(self.cards.keys()):
+            raise ValueError("Columns cardIds must match cards keys exactly.")
+
+        for card_id, card in self.cards.items():
+            if card.id != card_id:
+                raise ValueError("Card key and card.id must be identical.")
+
+        return self
+
+
+@app.on_event("startup")
+def startup() -> None:
+    initialize_database()
+    get_board("user")
 
 
 @app.get("/api/health")
@@ -31,6 +85,16 @@ def hello() -> dict[str, object]:
         "model": MODEL_NAME,
         "openrouterKeyConfigured": bool(os.getenv("OPENROUTER_API_KEY")),
     }
+
+
+@app.get("/api/board/{username}")
+def read_board(username: str) -> BoardPayload:
+    return BoardPayload.model_validate(get_board(username))
+
+
+@app.put("/api/board/{username}")
+def write_board(username: str, payload: BoardPayload = Body(...)) -> BoardPayload:
+    return BoardPayload.model_validate(replace_board(username, payload.model_dump()))
 
 
 @app.get("/", response_class=HTMLResponse)

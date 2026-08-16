@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "1.0.0",
+  "database": {
+    "engine": "sqlite",
+    "file": "backend/data/pm.sqlite3",
+    "foreignKeys": true,
+    "timestampsFormat": "ISO-8601 UTC text"
+  },
+  "assumptions": {
+    "mvpBoardsPerUser": 1,
+    "supportsMultipleUsers": true,
+    "frontendAuthForMvp": true
+  },
+  "tables": [
+    {
+      "name": "users",
+      "description": "Application users. MVP includes one seeded user account for demo login mapping.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "autoIncrement": true,
+          "nullable": false
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "created_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_username",
+          "columns": ["username"],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "boards",
+      "description": "One kanban board per user for MVP.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "autoIncrement": true,
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "references": {
+            "table": "users",
+            "column": "id",
+            "onDelete": "CASCADE"
+          }
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "default": "My Board"
+        },
+        {
+          "name": "created_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "unique",
+          "columns": ["user_id"],
+          "reason": "Enforces 1 board per user in MVP"
+        }
+      ]
+    },
+    {
+      "name": "columns",
+      "description": "Board columns with explicit ordering via position.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "autoIncrement": true,
+          "nullable": false
+        },
+        {
+          "name": "board_id",
+          "type": "integer",
+          "nullable": false,
+          "references": {
+            "table": "boards",
+            "column": "id",
+            "onDelete": "CASCADE"
+          }
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "example": "col-backlog"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "nullable": false,
+          "minimum": 0
+        },
+        {
+          "name": "created_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "unique",
+          "columns": ["board_id", "slug"]
+        },
+        {
+          "type": "unique",
+          "columns": ["board_id", "position"]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_columns_board_order",
+          "columns": ["board_id", "position"],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "cards",
+      "description": "Board cards, each assigned to one column with explicit in-column ordering.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "autoIncrement": true,
+          "nullable": false
+        },
+        {
+          "name": "column_id",
+          "type": "integer",
+          "nullable": false,
+          "references": {
+            "table": "columns",
+            "column": "id",
+            "onDelete": "CASCADE"
+          }
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": false,
+          "default": ""
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "nullable": false,
+          "minimum": 0
+        },
+        {
+          "name": "created_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "text",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "unique",
+          "columns": ["column_id", "position"]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_cards_column_order",
+          "columns": ["column_id", "position"],
+          "unique": true
+        }
+      ]
+    }
+  ],
+  "readModel": {
+    "boardResponseShape": {
+      "columns": [
+        {
+          "id": "string",
+          "title": "string",
+          "cardIds": ["string"]
+        }
+      ],
+      "cards": {
+        "<cardId>": {
+          "id": "string",
+          "title": "string",
+          "details": "string"
+        }
+      }
+    },
+    "note": "API can map integer DB IDs to string IDs as needed for frontend compatibility."
+  },
+  "initAndMigration": {
+    "init": [
+      "Ensure backend/data directory exists.",
+      "Open SQLite connection.",
+      "Execute PRAGMA foreign_keys = ON.",
+      "Create tables and indexes with CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS.",
+      "Seed default user and board if absent."
+    ],
+    "migrationStrategy": {
+      "versioning": "Use PRAGMA user_version.",
+      "execution": "Run incremental SQL migrations in ascending version order on startup.",
+      "idempotency": "Each migration should be safe to run once and tracked by user_version.",
+      "rollback": "For MVP, prefer forward-only fixes with backup before destructive changes."
+    }
+  },
+  "seedData": {
+    "users": [
+      {
+        "username": "user"
+      }
+    ],
+    "board": {
+      "name": "My Board",
+      "columns": ["Backlog", "Discovery", "In Progress", "Review", "Done"]
+    }
+  }
+}

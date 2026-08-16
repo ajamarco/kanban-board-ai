@@ -108,50 +108,50 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 4.
+- [x] User approves Part 4.
 
 ## Part 5: Database Modeling
 
 ### Checklist
 
-- [ ] Propose SQLite schema for users, boards, columns, cards, and ordering.
-- [ ] Create JSON schema documentation file in `docs/` (documentation artifact).
-- [ ] Document migration/init strategy for creating DB if missing.
-- [ ] Document data ownership assumptions (1 board per user for MVP).
+- [x] Propose SQLite schema for users, boards, columns, cards, and ordering.
+- [x] Create JSON schema documentation file in `docs/` (documentation artifact).
+- [x] Document migration/init strategy for creating DB if missing.
+- [x] Document data ownership assumptions (1 board per user for MVP).
 
 ### Tests
 
-- [ ] Validate JSON schema format (well-formed JSON).
-- [ ] Manual review of schema against MVP requirements.
+- [x] Validate JSON schema format (well-formed JSON).
+- [x] Manual review of schema against MVP requirements.
 
 ### Success Criteria
 
-- [ ] Schema documentation is clear, implementable, and approved before coding DB layer.
+- [x] Schema documentation is clear, implementable, and approved before coding DB layer.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 5.
+- [x] User approves Part 5.
 
 ## Part 6: Backend API
 
 ### Checklist
 
-- [ ] Add SQLite initialization-on-start if DB file does not exist.
-- [ ] Add API routes to read Kanban board for signed-in user context.
-- [ ] Add API routes to update Kanban board data (rename/move/edit/add/delete flows as needed).
-- [ ] Keep API payloads simple and explicit.
+- [x] Add SQLite initialization-on-start if DB file does not exist.
+- [x] Add API routes to read Kanban board for signed-in user context.
+- [x] Add API routes to update Kanban board data (rename/move/edit/add/delete flows as needed).
+- [x] Keep API payloads simple and explicit.
 
 ### Tests
 
-- [ ] Backend unit tests for DB initialization and schema creation.
-- [ ] Backend unit tests for read route.
-- [ ] Backend unit tests for update route and validation failures.
-- [ ] Backend API smoke tests for happy-path flows.
+- [x] Backend unit tests for DB initialization and schema creation.
+- [x] Backend unit tests for read route.
+- [x] Backend unit tests for update route and validation failures.
+- [x] Backend API smoke tests for happy-path flows.
 
 ### Success Criteria
 
-- [ ] Backend can persist and return board state deterministically.
-- [ ] API errors are understandable and stable for frontend usage.
+- [x] Backend can persist and return board state deterministically.
+- [x] API errors are understandable and stable for frontend usage.
 
 ### Approval Checkpoint
 
