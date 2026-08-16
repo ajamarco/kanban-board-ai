@@ -7,9 +7,7 @@ describe("boardApi", () => {
   });
 
   it("fetchBoard requests and returns board data", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response(JSON.stringify(initialData), { status: 200 }));
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(initialData), { status: 200 }));
 
     const board = await fetchBoard("user");
 
@@ -21,9 +19,7 @@ describe("boardApi", () => {
   });
 
   it("persistBoard sends a put payload", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response(JSON.stringify(initialData), { status: 200 }));
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(initialData), { status: 200 }));
 
     await persistBoard("user", initialData);
 
@@ -34,17 +30,13 @@ describe("boardApi", () => {
         headers: {
           "Content-Type": "application/json",
         },
-      })
+      }),
     );
   });
 
   it("throws on invalid payload", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ bad: "payload" }), { status: 200 })
-    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ bad: "payload" }), { status: 200 }));
 
-    await expect(fetchBoard("user")).rejects.toThrow(
-      /invalid board payload/i
-    );
+    await expect(fetchBoard("user")).rejects.toThrow(/invalid board payload/i);
   });
 });

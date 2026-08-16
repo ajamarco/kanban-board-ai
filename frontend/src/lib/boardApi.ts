@@ -17,12 +17,7 @@ const isBoardData = (value: unknown): value is BoardData => {
   }
 
   return candidate.columns.every((column) => {
-    return (
-      typeof column.id === "string" &&
-      typeof column.title === "string" &&
-      Array.isArray(column.cardIds) &&
-      column.cardIds.every((cardId) => typeof cardId === "string")
-    );
+    return typeof column.id === "string" && typeof column.title === "string" && Array.isArray(column.cardIds) && column.cardIds.every((cardId) => typeof cardId === "string");
   });
 };
 
@@ -48,10 +43,7 @@ export const fetchBoard = async (username: string): Promise<BoardData> => {
   return parseBoard(response);
 };
 
-export const persistBoard = async (
-  username: string,
-  board: BoardData
-): Promise<BoardData> => {
+export const persistBoard = async (username: string, board: BoardData): Promise<BoardData> => {
   const response = await fetch(boardUrl(username), {
     method: "PUT",
     headers: {

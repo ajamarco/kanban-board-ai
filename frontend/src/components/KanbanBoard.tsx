@@ -2,16 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useEffect } from "react";
-import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  closestCorners,
-  type DragEndEvent,
-  type DragStartEvent,
-} from "@dnd-kit/core";
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCorners, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { fetchBoard, persistBoard } from "@/lib/boardApi";
@@ -31,7 +22,7 @@ export const KanbanBoard = () => {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
-    })
+    }),
   );
 
   const loadBoard = useCallback(async () => {
@@ -85,7 +76,7 @@ export const KanbanBoard = () => {
         return nextBoard;
       });
     },
-    [syncBoard]
+    [syncBoard],
   );
 
   const cardsById = useMemo(() => board?.cards ?? {}, [board]);
@@ -104,20 +95,14 @@ export const KanbanBoard = () => {
 
     applyBoardUpdate((previous) => ({
       ...previous,
-      columns: moveCard(
-        previous.columns,
-        active.id as string,
-        over.id as string
-      ),
+      columns: moveCard(previous.columns, active.id as string, over.id as string),
     }));
   };
 
   const handleRenameColumn = (columnId: string, title: string) => {
     applyBoardUpdate((previous) => ({
       ...previous,
-      columns: previous.columns.map((column) =>
-        column.id === columnId ? { ...column, title } : column
-      ),
+      columns: previous.columns.map((column) => (column.id === columnId ? { ...column, title } : column)),
     }));
   };
 
@@ -129,11 +114,7 @@ export const KanbanBoard = () => {
         ...previous.cards,
         [id]: { id, title, details: details || "No details yet." },
       },
-      columns: previous.columns.map((column) =>
-        column.id === columnId
-          ? { ...column, cardIds: [...column.cardIds, id] }
-          : column
-      ),
+      columns: previous.columns.map((column) => (column.id === columnId ? { ...column, cardIds: [...column.cardIds, id] } : column)),
     }));
   };
 
@@ -141,16 +122,14 @@ export const KanbanBoard = () => {
     applyBoardUpdate((previous) => {
       return {
         ...previous,
-        cards: Object.fromEntries(
-          Object.entries(previous.cards).filter(([id]) => id !== cardId)
-        ),
+        cards: Object.fromEntries(Object.entries(previous.cards).filter(([id]) => id !== cardId)),
         columns: previous.columns.map((column) =>
           column.id === columnId
             ? {
                 ...column,
                 cardIds: column.cardIds.filter((id) => id !== cardId),
               }
-            : column
+            : column,
         ),
       };
     });
@@ -168,12 +147,8 @@ export const KanbanBoard = () => {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-[1500px] items-center justify-center px-6 py-10">
         <div className="rounded-3xl border border-[var(--stroke)] bg-white px-8 py-6 text-center shadow-[var(--shadow)]">
-          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">
-            Kanban Studio
-          </h1>
-          <p className="mt-3 text-sm text-[var(--gray-text)]">
-            Loading board...
-          </p>
+          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">Kanban Studio</h1>
+          <p className="mt-3 text-sm text-[var(--gray-text)]">Loading board...</p>
         </div>
       </main>
     );
@@ -183,12 +158,8 @@ export const KanbanBoard = () => {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-[1500px] items-center justify-center px-6 py-10">
         <div className="rounded-3xl border border-[var(--stroke)] bg-white px-8 py-6 text-center shadow-[var(--shadow)]">
-          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">
-            Kanban Studio
-          </h1>
-          <p className="mt-3 text-sm text-[var(--secondary-purple)]">
-            {loadError || "Unable to load board."}
-          </p>
+          <h1 className="font-display text-3xl font-semibold text-[var(--navy-dark)]">Kanban Studio</h1>
+          <p className="mt-3 text-sm text-[var(--secondary-purple)]">{loadError || "Unable to load board."}</p>
           <button
             type="button"
             onClick={() => void loadBoard()}
@@ -210,24 +181,15 @@ export const KanbanBoard = () => {
         <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-                Single Board Kanban
-              </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
-                Kanban Studio
-              </h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">Single Board Kanban</p>
+              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">Kanban Studio</h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--gray-text)]">
-                Keep momentum visible. Rename columns, drag cards between stages,
-                and capture quick notes without getting buried in settings.
+                Keep momentum visible. Rename columns, drag cards between stages, and capture quick notes without getting buried in settings.
               </p>
             </div>
             <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
-                Focus
-              </p>
-              <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">
-                One board. Five columns. Zero clutter.
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">Focus</p>
+              <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">One board. Five columns. Zero clutter.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-4">
@@ -242,9 +204,7 @@ export const KanbanBoard = () => {
             ))}
           </div>
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--stroke)] bg-white px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gray-text)]">
-            <span>
-              {isSaving ? "Syncing changes..." : saveError ? "Sync paused" : "All changes saved"}
-            </span>
+            <span>{isSaving ? "Syncing changes..." : saveError ? "Sync paused" : "All changes saved"}</span>
             {saveError ? (
               <button
                 type="button"
@@ -257,12 +217,7 @@ export const KanbanBoard = () => {
           </div>
         </header>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCorners}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <section className="grid gap-6 lg:grid-cols-5">
             {board.columns.map((column) => (
               <KanbanColumn

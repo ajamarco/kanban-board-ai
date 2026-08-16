@@ -3,8 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { initialData, type BoardData } from "@/lib/kanban";
 
-const cloneBoard = (board: BoardData): BoardData =>
-  JSON.parse(JSON.stringify(board)) as BoardData;
+const cloneBoard = (board: BoardData): BoardData => JSON.parse(JSON.stringify(board)) as BoardData;
 
 const createFetchMock = () => {
   let boardState = cloneBoard(initialData);
@@ -92,8 +91,6 @@ describe("KanbanBoard", () => {
     render(<KanbanBoard />);
 
     const nextColumn = await getFirstColumn();
-    expect(within(nextColumn).getByLabelText("Column title")).toHaveValue(
-      "Persisted Name"
-    );
+    expect(within(nextColumn).getByLabelText("Column title")).toHaveValue("Persisted Name");
   });
 });
