@@ -2,17 +2,36 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useEffect } from "react";
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCorners, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+  type DragOverEvent,
+  type DragCancelEvent,
+} from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { fetchBoard, persistBoard } from "@/lib/boardApi";
-import { createId, moveCard, type BoardData } from "@/lib/kanban";
+import {
+  createId,
+  moveCard,
+  resolveDropColumnId,
+  type BoardData,
+} from "@/lib/kanban";
 
 const BOARD_USER = "user";
 
 export const KanbanBoard = () => {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [activeDropColumnId, setActiveDropColumnId] = useState<string | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -83,13 +102,51 @@ export const KanbanBoard = () => {
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCardId(event.active.id as string);
+
+    if (!board) {
+      return;
+    }
+
+    setActiveDropColumnId(
+      resolveDropColumnId(board.columns, String(event.active.id))
+    );
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    if (!board) {
+      return;
+    }
+
+    if (!event.over) {
+      setActiveDropColumnId(null);
+      return;
+    }
+
+    setActiveDropColumnId(
+      resolveDropColumnId(board.columns, String(event.over.id))
+    );
+  };
+
+  const handleDragCancel = (_event: DragCancelEvent) => {
+    setActiveCardId(null);
+    setActiveDropColumnId(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveCardId(null);
+    setActiveDropColumnId(null);
 
     if (!over || active.id === over.id) {
+      return;
+    }
+
+    if (!board) {
+      return;
+    }
+
+    const dropColumnId = resolveDropColumnId(board.columns, String(over.id));
+    if (!dropColumnId) {
       return;
     }
 
@@ -217,13 +274,21 @@ export const KanbanBoard = () => {
           </div>
         </header>
 
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={pointerWithin}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragCancel={handleDragCancel}
+          onDragEnd={handleDragEnd}
+        >
           <section className="grid gap-6 lg:grid-cols-5">
             {board.columns.map((column) => (
               <KanbanColumn
                 key={column.id}
                 column={column}
                 cards={column.cardIds.map((cardId) => board.cards[cardId])}
+                isDropTarget={activeDropColumnId === column.id}
                 onRename={handleRenameColumn}
                 onAddCard={handleAddCard}
                 onDeleteCard={handleDeleteCard}

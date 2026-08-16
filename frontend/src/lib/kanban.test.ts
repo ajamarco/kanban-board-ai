@@ -1,4 +1,4 @@
-import { moveCard, type Column } from "@/lib/kanban";
+import { COLUMN_DROP_PREFIX, moveCard, type Column } from "@/lib/kanban";
 
 describe("moveCard", () => {
   const baseColumns: Column[] = [
@@ -21,5 +21,26 @@ describe("moveCard", () => {
     const result = moveCard(baseColumns, "card-1", "col-b");
     expect(result[0].cardIds).toEqual(["card-2"]);
     expect(result[1].cardIds).toEqual(["card-3", "card-1"]);
+  });
+
+  it("drops cards to empty columns using explicit drop target id", () => {
+    const columns: Column[] = [
+      { id: "col-a", title: "A", cardIds: ["card-1"] },
+      { id: "col-b", title: "B", cardIds: [] },
+    ];
+
+    const result = moveCard(
+      columns,
+      "card-1",
+      `${COLUMN_DROP_PREFIX}col-b`
+    );
+
+    expect(result[0].cardIds).toEqual([]);
+    expect(result[1].cardIds).toEqual(["card-1"]);
+  });
+
+  it("keeps cards in place when drop target is unknown", () => {
+    const result = moveCard(baseColumns, "card-1", "not-a-target");
+    expect(result).toEqual(baseColumns);
   });
 });

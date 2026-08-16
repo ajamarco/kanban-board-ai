@@ -59,8 +59,13 @@ const createSeedBoard = (): Board => ({
   },
 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, request }) => {
   if (useExternalServer) {
+    const response = await request.put("/api/board/user", {
+      data: createSeedBoard(),
+    });
+
+    expect(response.ok()).toBeTruthy();
     return;
   }
 
@@ -139,8 +144,76 @@ test("moves a card between columns", async ({ page }) => {
   await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(columnBox.x + columnBox.width / 2, columnBox.y + 120, { steps: 12 });
+
+  await expect(targetColumn).toHaveAttribute("data-drop-target-active", "true");
+
   await page.mouse.up();
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
+});
+
+test("can drop card into an empty column", async ({ page }) => {
+  await page.goto("/");
+  await login(page);
+
+  const reviewColumn = page.getByTestId("column-col-review");
+  const doneColumn = page.getByTestId("column-col-done");
+
+  const reviewCard = page.getByTestId("card-card-6");
+  const reviewCardBox = await reviewCard.boundingBox();
+  const doneColumnBox = await doneColumn.boundingBox();
+  if (!reviewCardBox || !doneColumnBox) {
+    throw new Error("Unable to resolve coordinates while emptying review column.");
+  }
+
+  await page.mouse.move(
+    reviewCardBox.x + reviewCardBox.width / 2,
+    reviewCardBox.y + reviewCardBox.height / 2
+  );
+  await page.mouse.down();
+  await page.mouse.move(doneColumnBox.x + doneColumnBox.width / 2, doneColumnBox.y + 120, {
+    steps: 12,
+  });
+  await page.mouse.up();
+
+  await expect(reviewColumn.getByTestId("card-card-6")).toHaveCount(0);
+
+  const backlogCard = page.getByTestId("card-card-1");
+  const backlogCardBox = await backlogCard.boundingBox();
+  const reviewColumnBox = await reviewColumn.boundingBox();
+  if (!backlogCardBox || !reviewColumnBox) {
+    throw new Error("Unable to resolve coordinates while dropping into empty column.");
+  }
+
+  await page.mouse.move(
+    backlogCardBox.x + backlogCardBox.width / 2,
+    backlogCardBox.y + backlogCardBox.height / 2
+  );
+  await page.mouse.down();
+  await page.mouse.move(reviewColumnBox.x + reviewColumnBox.width / 2, reviewColumnBox.y + 120, {
+    steps: 12,
+  });
+  await page.mouse.up();
+
+  await expect(reviewColumn.getByTestId("card-card-1")).toBeVisible();
+});
+
+test("drops outside highlighted column keeps original position", async ({ page }) => {
+  await page.goto("/");
+  await login(page);
+
+  const sourceColumn = page.getByTestId("column-col-backlog");
+  const card = page.getByTestId("card-card-1");
+  const cardBox = await card.boundingBox();
+  if (!cardBox) {
+    throw new Error("Unable to resolve source card coordinates.");
+  }
+
+  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(5, 5, { steps: 10 });
+  await page.mouse.up();
+
+  await expect(sourceColumn.getByTestId("card-card-1")).toBeVisible();
 });
 
 test("persists card changes after refresh", async ({ page }) => {

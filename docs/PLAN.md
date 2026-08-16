@@ -165,6 +165,13 @@ This document is the implementation checklist for the Project Management MVP.
 - [x] Add loading and error UI states (minimal but clear).
 - [x] Ensure board changes persist after refresh.
 - [x] Keep UX responsive while awaiting saves.
+- [x] Improve drag/drop UX predictability:
+  - explicit highlighted drop target while dragging
+  - support dropping into empty columns
+  - if no drop target is highlighted on release, keep card in original column
+- [x] Use explicit droppable ids for columns and normalize drop target resolution in move logic.
+- [x] Use pointer-based collision detection to avoid nearest-column snapping when pointer is outside valid drop targets.
+- [x] Stabilize backend-mode e2e tests by reseeding board state before each test.
 
 ### Tests
 
@@ -172,15 +179,26 @@ This document is the implementation checklist for the Project Management MVP.
 - [x] Integration test for initial board load.
 - [x] Integration test for at least one mutating action persisting through reload.
 - [x] E2E flow: login, mutate board, refresh, verify persisted state.
+- [x] Unit tests for drag/move edge cases:
+  - explicit column drop-target id handling
+  - move into empty column
+  - unknown target is no-op
+- [x] E2E checks for drag/drop UX:
+  - target column highlight during drag
+  - dropping into empty column
+  - dropping outside highlighted target keeps original placement
+- [x] Run e2e in both local mocked mode and external backend mode.
 
 ### Success Criteria
 
 - [x] App behaves like a real persistent Kanban board.
 - [x] No regression to core drag/edit flows.
+- [x] Drag/drop behavior is deterministic and visually clear for users.
+- [x] Test suite is deterministic across mocked and backend-backed execution modes.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 7.
+- [x] User approves Part 7.
 
 ## Part 8: AI Connectivity
 

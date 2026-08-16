@@ -15,6 +15,8 @@ export type BoardData = {
   cards: Record<string, Card>;
 };
 
+export const COLUMN_DROP_PREFIX = "column-drop:";
+
 export const initialData: BoardData = {
   columns: [
     { id: "col-backlog", title: "Backlog", cardIds: ["card-1", "card-2"] },
@@ -71,23 +73,33 @@ export const initialData: BoardData = {
   },
 };
 
+const normalizeDropTargetId = (id: string) =>
+  id.startsWith(COLUMN_DROP_PREFIX) ? id.slice(COLUMN_DROP_PREFIX.length) : id;
+
 const isColumnId = (columns: Column[], id: string) =>
   columns.some((column) => column.id === id);
 
 const findColumnId = (columns: Column[], id: string) => {
-  if (isColumnId(columns, id)) {
-    return id;
+  const normalizedId = normalizeDropTargetId(id);
+
+  if (isColumnId(columns, normalizedId)) {
+    return normalizedId;
   }
-  return columns.find((column) => column.cardIds.includes(id))?.id;
+
+  return columns.find((column) => column.cardIds.includes(normalizedId))?.id;
 };
+
+export const resolveDropColumnId = (columns: Column[], targetId: string) =>
+  findColumnId(columns, targetId) ?? null;
 
 export const moveCard = (
   columns: Column[],
   activeId: string,
   overId: string
 ): Column[] => {
+  const normalizedOverId = normalizeDropTargetId(overId);
   const activeColumnId = findColumnId(columns, activeId);
-  const overColumnId = findColumnId(columns, overId);
+  const overColumnId = findColumnId(columns, normalizedOverId);
 
   if (!activeColumnId || !overColumnId) {
     return columns;
@@ -100,7 +112,7 @@ export const moveCard = (
     return columns;
   }
 
-  const isOverColumn = isColumnId(columns, overId);
+  const isOverColumn = isColumnId(columns, normalizedOverId);
 
   if (activeColumnId === overColumnId) {
     if (isOverColumn) {
@@ -116,7 +128,7 @@ export const moveCard = (
     }
 
     const oldIndex = activeColumn.cardIds.indexOf(activeId);
-    const newIndex = activeColumn.cardIds.indexOf(overId);
+    const newIndex = activeColumn.cardIds.indexOf(normalizedOverId);
 
     if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) {
       return columns;
@@ -145,7 +157,7 @@ export const moveCard = (
   if (isOverColumn) {
     nextOverCardIds.push(activeId);
   } else {
-    const overIndex = overColumn.cardIds.indexOf(overId);
+    const overIndex = overColumn.cardIds.indexOf(normalizedOverId);
     const insertIndex = overIndex === -1 ? nextOverCardIds.length : overIndex;
     nextOverCardIds.splice(insertIndex, 0, activeId);
   }
