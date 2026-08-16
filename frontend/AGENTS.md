@@ -6,7 +6,7 @@ This document explains the current frontend implementation so future tasks can b
 
 - Tech stack: Next.js (App Router), React, TypeScript, Tailwind CSS v4.
 - Current app includes frontend-only login and a backend-persisted Kanban board.
-- Backend integration is through same-origin API routes at `/api/board/{username}`.
+- Backend integration is through same-origin API routes at `/api/board/{username}` and `/api/ai/board/{username}`.
 
 ## Entry Points
 
@@ -26,6 +26,10 @@ This document explains the current frontend implementation so future tasks can b
   - Loads board state from backend API on mount.
   - Persists board changes to backend API after user actions.
   - Shows loading, load-error, saving, and save-error status UI.
+  - Includes AI sidebar chat UI for board-aware prompts.
+  - Shows chat history and AI loading/error states.
+  - Sends user prompt + conversation history to backend AI board endpoint.
+  - Applies AI-returned board state immediately after response.
   - Configures drag and drop using `@dnd-kit/core`.
   - Handles:
     - column rename
@@ -38,6 +42,8 @@ This document explains the current frontend implementation so future tasks can b
 - `src/lib/boardApi.ts`
   - API client for board reads/writes.
   - Validates board response shape before returning data to UI.
+  - Sends AI chat requests for structured board operations.
+  - Validates AI response shape before returning data to UI.
 
 - `src/components/KanbanColumn.tsx`
   - Column container with droppable support.
@@ -100,6 +106,9 @@ This document explains the current frontend implementation so future tasks can b
     - renames a column
     - adds and removes a card
     - persists mutation after remount
+    - renders AI chat messages
+    - applies AI-driven board updates
+    - shows AI error state when request fails
   - `src/app/page.test.tsx`
     - blocks board before login
     - invalid credentials path
@@ -113,6 +122,8 @@ This document explains the current frontend implementation so future tasks can b
     - read request behavior
     - write request behavior
     - invalid payload handling
+    - AI board request behavior
+    - AI payload validation failure handling
 - E2E tests:
   - `tests/kanban.spec.ts`
     - login gate check
@@ -120,6 +131,7 @@ This document explains the current frontend implementation so future tasks can b
     - add card flow
     - drag card between columns
     - mutate + refresh persistence flow
+    - AI chat prompt updates board
 
 ## Commands
 

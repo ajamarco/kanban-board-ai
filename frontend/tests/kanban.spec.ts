@@ -60,16 +60,77 @@ const createSeedBoard = (): Board => ({
 });
 
 test.beforeEach(async ({ page, request }) => {
+  let boardState: Board = createSeedBoard();
+
+  await page.route("**/api/ai/board/user", async (route) => {
+    const method = route.request().method();
+    if (method !== "POST") {
+      await route.fulfill({ status: 405 });
+      return;
+    }
+
+    const body = route.request().postData();
+    const payload = body ? (JSON.parse(body) as { message?: string }) : {};
+    const message = (payload.message ?? "").toLowerCase();
+
+    if (message.includes("release checklist")) {
+      const cardId = "card-ai-release";
+      boardState = {
+        ...boardState,
+        cards: {
+          ...boardState.cards,
+          [cardId]: {
+            id: cardId,
+            title: "Release checklist",
+            details: "Added from AI chat",
+          },
+        },
+        columns: boardState.columns.map((column) => (column.id === "col-backlog" ? { ...column, cardIds: [...column.cardIds, cardId] } : column)),
+      };
+
+      await route.fulfill({
+        status: 200,
+        body: JSON.stringify({
+          assistantMessage: "Added Release checklist in Backlog.",
+          boardUpdate: {
+            operations: [{ op: "create_card", cardId }],
+          },
+          board: boardState,
+          metadata: {
+            provider: "openrouter",
+            model: "openai/gpt-oss-120b",
+            requestId: "e2e-ai-request",
+          },
+        }),
+        contentType: "application/json",
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      body: JSON.stringify({
+        assistantMessage: "No board changes needed.",
+        boardUpdate: null,
+        board: boardState,
+        metadata: {
+          provider: "openrouter",
+          model: "openai/gpt-oss-120b",
+          requestId: "e2e-ai-request-noop",
+        },
+      }),
+      contentType: "application/json",
+    });
+  });
+
   if (useExternalServer) {
     const response = await request.put("/api/board/user", {
-      data: createSeedBoard(),
+      data: boardState,
     });
 
     expect(response.ok()).toBeTruthy();
     return;
   }
-
-  let boardState: Board = createSeedBoard();
 
   await page.route("**/api/board/user", async (route) => {
     const method = route.request().method();
@@ -225,4 +286,47 @@ test("persists card changes after refresh", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByText(cardTitle)).toBeVisible();
+});
+
+test("ai chat can update the board", async ({ page }) => {
+  await page.goto("/");
+  await login(page);
+
+  await page.getByPlaceholder(/example: create a card in backlog/i).fill("Create a release checklist card");
+  await page.getByRole("button", { name: /send to ai/i }).click();
+
+  await expect(page.getByText("Added Release checklist in Backlog.")).toBeVisible();
+  await expect(page.getByTestId("card-card-ai-release")).toBeVisible();
+});
+
+test("keeps remove button inside card across viewport sizes", async ({ page }) => {
+  await page.setViewportSize({ width: 1863, height: 603 });
+  await page.goto("/");
+  await login(page);
+
+  const viewports = [
+    { width: 1863, height: 603 },
+    { width: 1024, height: 768 },
+    { width: 390, height: 844 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+
+    const card = page.getByTestId("card-card-1");
+    const removeButton = card.getByRole("button", { name: /delete align roadmap themes/i });
+
+    await expect(card).toBeVisible();
+    await expect(removeButton).toBeVisible();
+
+    const cardBox = await card.boundingBox();
+    const removeBox = await removeButton.boundingBox();
+
+    if (!cardBox || !removeBox) {
+      throw new Error("Unable to resolve card/remove button coordinates.");
+    }
+
+    expect(removeBox.x).toBeGreaterThanOrEqual(cardBox.x - 0.5);
+    expect(removeBox.x + removeBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 0.5);
+  }
 });

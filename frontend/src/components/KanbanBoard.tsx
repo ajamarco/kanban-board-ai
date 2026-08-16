@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useEffect } from "react";
 import {
   DndContext,
@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { fetchBoard, persistBoard } from "@/lib/boardApi";
+import { fetchBoard, persistBoard, requestAiBoardUpdate, type AiBoardMetadata, type AiChatMessage } from "@/lib/boardApi";
 import { createId, moveCard, resolveDropColumnId, type BoardData } from "@/lib/kanban";
 
 const BOARD_USER = "user";
@@ -29,7 +29,18 @@ export const KanbanBoard = () => {
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [chatHistory, setChatHistory] = useState<AiChatMessage[]>([
+    {
+      role: "assistant",
+      content: "Tell me what to change and I will update your board in one step.",
+    },
+  ]);
+  const [chatInput, setChatInput] = useState("");
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [lastAiMetadata, setLastAiMetadata] = useState<AiBoardMetadata | null>(null);
   const saveRequestIdRef = useRef(0);
+  const chatHistoryRef = useRef<HTMLDivElement | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -54,6 +65,15 @@ export const KanbanBoard = () => {
   useEffect(() => {
     void loadBoard();
   }, [loadBoard]);
+
+  useEffect(() => {
+    const node = chatHistoryRef.current;
+    if (!node) {
+      return;
+    }
+
+    node.scrollTop = node.scrollHeight;
+  }, [chatHistory, isAiThinking]);
 
   const syncBoard = useCallback(async (nextBoard: BoardData) => {
     const requestId = ++saveRequestIdRef.current;
@@ -187,6 +207,51 @@ export const KanbanBoard = () => {
     }
   };
 
+  const submitChatMessage = async () => {
+    if (!board) {
+      return;
+    }
+
+    const message = chatInput.trim();
+    if (!message || isAiThinking) {
+      return;
+    }
+
+    const historyForRequest = [...chatHistory];
+    const userMessage: AiChatMessage = { role: "user", content: message };
+
+    setChatHistory((previous) => [...previous, userMessage]);
+    setChatInput("");
+    setAiError("");
+    setIsAiThinking(true);
+
+    try {
+      const aiResponse = await requestAiBoardUpdate(BOARD_USER, message, historyForRequest);
+      setBoard(aiResponse.board);
+      setSaveError("");
+      setLastAiMetadata(aiResponse.metadata);
+      setChatHistory((previous) => [...previous, { role: "assistant", content: aiResponse.assistantMessage }]);
+    } catch {
+      setAiError("AI chat is unavailable right now. Please try again.");
+    } finally {
+      setIsAiThinking(false);
+    }
+  };
+
+  const handleChatSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void submitChatMessage();
+  };
+
+  const handleChatInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+    void submitChatMessage();
+  };
+
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
 
   if (isLoading) {
@@ -263,35 +328,106 @@ export const KanbanBoard = () => {
           </div>
         </header>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={pointerWithin}
-          onDragStart={handleDragStart}
-          onDragOver={handleDragOver}
-          onDragCancel={handleDragCancel}
-          onDragEnd={handleDragEnd}
-        >
-          <section className="grid gap-6 lg:grid-cols-5">
-            {board.columns.map((column) => (
-              <KanbanColumn
-                key={column.id}
-                column={column}
-                cards={column.cardIds.map((cardId) => board.cards[cardId])}
-                isDropTarget={activeDropColumnId === column.id}
-                onRename={handleRenameColumn}
-                onAddCard={handleAddCard}
-                onDeleteCard={handleDeleteCard}
-              />
-            ))}
-          </section>
-          <DragOverlay>
-            {activeCard ? (
-              <div className="w-[260px]">
-                <KanbanCardPreview card={activeCard} />
-              </div>
+        <section className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
+          <DndContext
+            sensors={sensors}
+            collisionDetection={pointerWithin}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragCancel={handleDragCancel}
+            onDragEnd={handleDragEnd}
+          >
+            <section className="grid gap-6 lg:grid-cols-5" aria-label="Kanban board">
+              {board.columns.map((column) => (
+                <KanbanColumn
+                  key={column.id}
+                  column={column}
+                  cards={column.cardIds.map((cardId) => board.cards[cardId])}
+                  isDropTarget={activeDropColumnId === column.id}
+                  onRename={handleRenameColumn}
+                  onAddCard={handleAddCard}
+                  onDeleteCard={handleDeleteCard}
+                />
+              ))}
+            </section>
+            <DragOverlay>
+              {activeCard ? (
+                <div className="w-[260px]">
+                  <KanbanCardPreview card={activeCard} />
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+
+          <aside className="rounded-[28px] border border-[var(--stroke)] bg-white/95 p-5 shadow-[var(--shadow)] backdrop-blur 2xl:sticky 2xl:top-6">
+            <div className="border-b border-[var(--stroke)] pb-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[var(--gray-text)]">AI Sidebar</p>
+              <h2 className="mt-2 font-display text-2xl font-semibold text-[var(--navy-dark)]">Board Copilot</h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">Ask for card creation, edits, moves, or deletes. Every request includes live board context.</p>
+            </div>
+
+            <div
+              ref={chatHistoryRef}
+              data-testid="ai-chat-history"
+              className="mt-4 flex max-h-[420px] flex-col gap-3 overflow-y-auto rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] p-3"
+            >
+              {chatHistory.map((entry, index) => (
+                <div
+                  key={`${entry.role}-${index}`}
+                  data-testid={`chat-message-${entry.role}`}
+                  className={`max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-6 ${
+                    entry.role === "assistant" ? "self-start border border-[var(--stroke)] bg-white text-[var(--navy-dark)]" : "self-end bg-[var(--primary-blue)] text-white"
+                  }`}
+                >
+                  {entry.content}
+                </div>
+              ))}
+
+              {isAiThinking ? (
+                <div className="self-start rounded-2xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--gray-text)]">Thinking about your board...</div>
+              ) : null}
+            </div>
+
+            {aiError ? (
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-[var(--secondary-purple)]/20 bg-[var(--secondary-purple)]/10 px-3 py-2 text-sm text-[var(--secondary-purple)]"
+              >
+                {aiError}
+              </p>
             ) : null}
-          </DragOverlay>
-        </DndContext>
+
+            <form onSubmit={handleChatSubmit} className="mt-4 space-y-3" aria-label="AI chat form">
+              <label htmlFor="ai-message" className="block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--gray-text)]">
+                Message
+              </label>
+              <textarea
+                id="ai-message"
+                value={chatInput}
+                onChange={(event) => setChatInput(event.target.value)}
+                onKeyDown={handleChatInputKeyDown}
+                placeholder="Example: Create a card in Backlog for release notes."
+                rows={4}
+                className="w-full resize-none rounded-2xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+              />
+
+              <button
+                type="submit"
+                disabled={isAiThinking || chatInput.trim().length === 0}
+                className="w-full rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isAiThinking ? "Sending..." : "Send to AI"}
+              </button>
+            </form>
+
+            {lastAiMetadata ? (
+              <p className="mt-3 text-xs text-[var(--gray-text)]">
+                Model {lastAiMetadata.model}
+                {lastAiMetadata.requestId ? ` | Request ${lastAiMetadata.requestId}` : ""}
+              </p>
+            ) : null}
+          </aside>
+        </section>
       </main>
     </div>
   );

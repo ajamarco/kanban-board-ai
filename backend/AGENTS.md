@@ -16,12 +16,18 @@ This folder now contains the FastAPI scaffold that serves both:
     - `GET /api/board/{username}`
     - `PUT /api/board/{username}`
     - `POST /api/ai/connect`
+    - `POST /api/ai/board/{username}`
     - `GET /` (serves exported frontend when available)
   - Mounts static export from `backend/static/site` when present
 - `app/ai_client.py`
   - OpenRouter request integration
   - Hardcodes model `openai/gpt-oss-120b`
   - Formats provider request payload and validates provider response
+- `app/ai_board.py`
+  - Defines structured AI output schema for board operations
+  - Builds AI prompt with current board + user message + conversation history
+  - Parses and validates AI structured JSON output
+  - Applies validated create/update/move/delete operations safely
 - `app/kanban_db.py`
   - SQLite initialization and schema creation
   - Seed logic for default user/board/columns/cards
@@ -29,7 +35,9 @@ This folder now contains the FastAPI scaffold that serves both:
 - `tests/test_db.py`
   - Verifies DB file and schema table creation
 - `tests/test_api.py`
-  - Verifies board read/update routes, validation failures, and smoke flow
+  - Verifies board read/update routes, validation failures, AI route behaviors, and smoke flows
+- `tests/test_ai_board.py`
+  - Verifies structured schema validation and board operation application logic
 - `tests/conftest.py`
   - Ensures backend package imports resolve during pytest runs
 - `static/index.html`

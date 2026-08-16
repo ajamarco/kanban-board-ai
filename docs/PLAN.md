@@ -228,12 +228,12 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Checklist
 
-- [ ] Define structured output schema and validate responses against it.
-- [ ] Always send current board JSON + user message + conversation history.
-- [ ] Parse AI response into:
+- [x] Define structured output schema and validate responses against it.
+- [x] Always send current board JSON + user message + conversation history.
+- [x] Parse AI response into:
   - user-facing assistant message
   - optional board update payload
-- [ ] Apply AI board update safely only when schema-valid.
+- [x] Apply AI board update safely only when schema-valid.
 
 ### Proposed Structured Output Schema (Initial)
 
@@ -285,43 +285,43 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Tests
 
-- [ ] Unit tests for schema validation pass/fail cases.
-- [ ] Unit tests for operation application logic.
-- [ ] Integration test: AI response with no board update.
-- [ ] Integration test: AI response with valid board update.
-- [ ] Integration test: invalid AI output is rejected safely.
+- [x] Unit tests for schema validation pass/fail cases.
+- [x] Unit tests for operation application logic.
+- [x] Integration test: AI response with no board update.
+- [x] Integration test: AI response with valid board update.
+- [x] Integration test: invalid AI output is rejected safely.
 
 ### Success Criteria
 
-- [ ] AI responses are deterministic to parse.
-- [ ] Board mutations only happen from validated structured outputs.
+- [x] AI responses are deterministic to parse.
+- [x] Board mutations only happen from validated structured outputs.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 9 schema and behavior.
+- [x] User approves Part 9 schema and behavior.
 
 ## Part 10: Sidebar AI Chat UI
 
 ### Checklist
 
-- [ ] Add sidebar chat UI integrated with existing board layout.
-- [ ] Show conversation history and loading/error states.
-- [ ] Trigger backend AI call with board context.
-- [ ] Apply AI-provided board updates and refresh board immediately.
-- [ ] Refresh visual design while respecting project color palette.
+- [x] Add sidebar chat UI integrated with existing board layout.
+- [x] Show conversation history and loading/error states.
+- [x] Trigger backend AI call with board context.
+- [x] Apply AI-provided board updates and refresh board immediately.
+- [x] Refresh visual design while respecting project color palette.
 
 ### Tests
 
-- [ ] Component tests for chat interactions.
-- [ ] Integration test for chat request/response rendering.
-- [ ] Integration test for AI-triggered board mutation and UI refresh.
-- [ ] E2E happy path: ask AI to change board, verify change appears.
+- [x] Component tests for chat interactions.
+- [x] Integration test for chat request/response rendering.
+- [x] Integration test for AI-triggered board mutation and UI refresh.
+- [x] E2E happy path: ask AI to change board, verify change appears.
 
 ### Success Criteria
 
-- [ ] Sidebar chat is usable and visually polished.
-- [ ] AI updates are reflected in the board without manual reload.
-- [ ] Existing board interactions continue to work.
+- [x] Sidebar chat is usable and visually polished.
+- [x] AI updates are reflected in the board without manual reload.
+- [x] Existing board interactions continue to work.
 
 ### Approval Checkpoint
 
