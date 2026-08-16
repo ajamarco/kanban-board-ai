@@ -14,43 +14,43 @@ This document is the implementation checklist for the Project Management MVP.
 
 ### Checklist
 
-- [ ] Rewrite this plan into actionable checklists (this file).
-- [ ] Add tests and success criteria per part.
-- [ ] Create `frontend/AGENTS.md` documenting current frontend architecture.
-- [ ] Share plan changes and request explicit user approval.
+- [x] Rewrite this plan into actionable checklists (this file).
+- [x] Add tests and success criteria per part.
+- [x] Create `frontend/AGENTS.md` documenting current frontend architecture.
+- [x] Share plan changes and request explicit user approval.
 
 ### Tests
 
-- [ ] Manual doc review: all 10 parts include substeps, tests, and success criteria.
-- [ ] Manual doc review: approval gate appears in each part.
+- [x] Manual doc review: all 10 parts include substeps, tests, and success criteria.
+- [x] Manual doc review: approval gate appears in each part.
 
 ### Success Criteria
 
-- [ ] `docs/PLAN.md` is implementation-ready.
-- [ ] `frontend/AGENTS.md` exists and accurately reflects current frontend code.
-- [ ] User approves Part 1 output.
+- [x] `docs/PLAN.md` is implementation-ready.
+- [x] `frontend/AGENTS.md` exists and accurately reflects current frontend code.
+- [x] User approves Part 1 output.
 
 ### Approval Checkpoint
 
-- [ ] User approves Part 1.
+- [x] User approves Part 1.
 
 ## Part 2: Scaffolding
 
 ### Checklist
 
-- [ ] Add Docker setup for local all-in-one run.
-- [ ] Scaffold `backend/` FastAPI app with health and hello endpoints.
-- [ ] Add static example page served by FastAPI to prove web serving.
-- [ ] Add scripts in `scripts/` for start/stop on Mac, Linux, and Windows.
-- [ ] Add environment loading for local development (without exposing secrets).
+- [x] Add Docker setup for local all-in-one run.
+- [x] Scaffold `backend/` FastAPI app with health and hello endpoints.
+- [x] Add static example page served by FastAPI to prove web serving.
+- [x] Add scripts in `scripts/` for start/stop on Mac, Linux, and Windows.
+- [x] Add environment loading for local development (without exposing secrets).
 
 ### Tests
 
-- [ ] Build Docker image successfully.
-- [ ] Run container and open app successfully.
-- [ ] Verify hello HTML page loads.
-- [ ] Verify API endpoint responds successfully.
-- [ ] Verify start/stop scripts work on target OS scripts (syntax/lint and smoke run where possible).
+- [x] Build Docker image successfully.
+- [x] Run container and open app successfully.
+- [x] Verify hello HTML page loads.
+- [x] Verify API endpoint responds successfully.
+- [x] Verify start/stop scripts work on target OS scripts (syntax/lint and smoke run where possible).
 
 ### Success Criteria
 
